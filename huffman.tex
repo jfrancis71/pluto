@@ -1,0 +1,106 @@
+\documentclass{article}
+\usepackage{graphicx} % Required for inserting images
+\usepackage{tikz}
+\usetikzlibrary{positioning}
+\usetikzlibrary{quotes}
+
+
+\title{Huffman}
+\author{Julian Francis}
+\date{November 2026}
+
+\begin{document}
+
+\maketitle
+
+
+\section{Example}
+
+Alphabet = \{a,b,c,d,e\}
+
+\vspace{5mm}
+
+\begin{tabular}{c|c|c}
+a & 0.25 & 00 \\
+b & 0.25 & 10 \\
+c & .20 & 01 \\
+d & .15 & 110 \\
+e & .15 & 111 \\
+\end{tabular}
+
+\vspace{5mm}
+
+Entropy is 4.11 bits, and this coding achieves 4.15 bits.
+
+\vspace{5mm}
+
+Algorithm proceeds iteratively starting at bottom. At each step merge the two least probable nodes together. See below diagram. So the code is built from bottom up. You have a unique code if you read the bit sequence top to bottom or vice versa. But if the code is read top down you have a valid prefix code.
+
+\tikzset{every node/.style={text width=0.2in, text height=0.15in, align=center}}
+
+\begin{tikzpicture}
+  \node[draw] (fa) {a};
+  \node[draw, right=of fa] (fb) {b};
+  \node[draw, right=of fb] (fc) {c};
+  \node[draw, right=of fc] (fd) {d};
+  \node[draw, right=of fd] (fe) {e};
+  \node[draw, above=of fa] (a) {.25};
+  \node[draw, above=of fb] (b) {.25};
+  \node[draw, above=of fc] (c) {.20};
+  \node[draw, above=of fd] (d) {.15};
+  \node[draw, above=of fe] (e) {.15};
+
+  \path (a) edge (fa);
+  \path (b) edge (fb);
+  \path (c) edge (fc);
+  \path (d) edge (fd);
+  \path (e) edge (fe);
+  
+  \node[draw, above=of a] (1a) {.25};
+  \node[draw, above=of b] (1b) {.25};
+  \node[draw, above=of c] (1c) {.20};
+  \node[draw, above=of d] (1de) {.30};
+  \path (1a) edge (a);
+  \path (1b) edge (b);
+  \path (1c) edge (c);
+  \path (1de) edge node[left]  {0} (d);
+  \path (1de) edge node[left] {1} (e);
+
+  \node[draw, above=of 1a] (2ac) {.45};
+  \node[draw, above=of 1b] (2b) {.25};
+  \node[draw, above=of 1de] (2de) {.30};
+  \path (2ac) edge node[left] {0} (1a);
+  \path (2ac) edge node[left] {1} (1c);
+  \path (2b) edge (1b);
+  \path (2de) edge(1de);
+
+  \node[draw, above=of 2ac] (3ac) {.45};
+  \node[draw, above=of 2b] (3bde) {.55};
+  \path (2ac) edge (3ac);
+  \path (2b) edge node[left] {0} (3bde);
+  \path (2de) edge node[left] {1} (3bde);
+  
+  \node[draw, above=of 3ac] (abcde) {1.0};
+  \path (3ac) edge node[left] {0} (abcde);
+  \path (3bde) edge node[left] {1} (abcde);
+  
+\end{tikzpicture}
+
+\section{Limitations}
+
+The Huffman code incurs an overhead of 1 bit per message. If message entropy is large, this might not be an issue. However, if for example your messages are single bits, then clearly no compression is possible.
+
+\section{Extensions}
+
+You can get around the 1 bit overhead by grouping messages together and encoding that as a single joint message. However this incurs an exponential computation complexity in the grouped message length.
+
+If you have a sequence of messages which are not iid, you could use an adaptive coding scheme. For example the coding scheme for message 2 depends on message 1. This will involve computing a new Huffman code for each message sent.
+
+\section{History}
+
+Developed by David A Huffman at MIT in 1952.
+
+\section{Reference}
+
+p.99 D. MacKay Information Theory, Inference and Learning Algorithms
+\end{document}
