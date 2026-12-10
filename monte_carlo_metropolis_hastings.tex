@@ -1,0 +1,98 @@
+\documentclass{article}
+\usepackage{graphicx} % Required for inserting images
+
+\title{Monte Carlo Metropolis Hastings}
+\author{Julian Francis}
+\date{May 2026}
+
+\begin{document}
+
+\maketitle
+
+\section{Introduction}
+
+Objective: Sample from p(x)
+
+Mechanism: Sample from Markov Chain using transition probability $q(x'|x)$
+
+We are interested in Markov Chains which are time reversible, so where detailed balance holds:
+
+(Presumably there might exist other methods where detailed balance does not hold, but here we are concerned with detailed balance)
+
+
+$$
+p(X=x_i)p(X'=x_j|X=x_i) = p(X=x_j)p(X'=x_i|X=x_j)
+$$
+
+So:
+
+$$
+\frac{p(X=x_j)}{p(X=x_i)} = \frac{p(X'=x_j|X=x_i)}{p(X'=x_i|X=x_j)} 
+$$
+
+Probability of transition  is probability of transition according to q and it being accepted:
+
+$$
+\frac{p(X=x_j)}{p(X=x_i)} = \frac{p(X'=x_j|X=x_i)}{p(X'=x_i|X=x_j)} = \frac{q(x_j|x_i) a(x_i, x_j)}{q(x_i|x_j) a(x_j,x_i)}
+$$
+
+where $a(x_i, x_j)$ is probability proposed step $x_i -> x_j$ will be accepted.
+
+So:
+
+$$
+\frac{a(x_i, x_j)}{a(x_j, x_i)} = \frac{p(X=x_j) q(x_i|x_j)}{p(X=x_i) q(x_j|x_i)}
+$$
+
+If we break symmetry by saying that if $p(X=x_j) > p(X=x_i)$ we accept with probability 1. We have:
+
+$$
+a(x_i, x_j) = 1
+$$
+
+ie
+
+$$
+\frac{1}{a(x_j, x_i)} = \frac{p(X=x_j) q(x_i|x_j)}{p(X=x_i) q(x_j|x_i)}
+$$
+
+implying that:
+
+$$
+a(x_j, x_i) = \frac{p(X=x_i) q(x_j|x_i)}{p(X=x_j) q(x_i|x_j)}
+$$
+
+Alternately:
+
+$$
+p(X=x_j) <= p(X=x_i)
+$$
+
+using above rule: $a(x_j,x_i) = 1$
+
+and
+
+$$
+a(x_i, x_j) = \frac{p(X=x_j)}{p(X=x_i)} \frac{q(x_i|x_j)}{q(x_j|x_i)}
+$$
+
+Or more compactly:
+
+
+Metropolis Hastings:
+$$
+a(x_i, x_j) = min \left( 1, \frac{p(X=x_j)}{p(X=x_i)} \frac{q(x_i|x_j)}{q(x_j|x_i)} \right)
+$$
+
+Note if $q(x_i|x_j) = q(x_j|x_i)$ then we have the Metropolis Algorithm:
+$$
+a(x_i, x_j) = min \left( 1, \frac{p(X=x_j)}{p(X=x_i} \right)
+$$
+
+\section{References}
+
+p.364 David MacKay Information Theory, Inference and Learning Algorithms
+p.541 Christopher Bishop, Pattern Recognition and Machine Learning
+
+
+\end{document}
