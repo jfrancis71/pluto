@@ -1,0 +1,82 @@
+\documentclass{article}
+\usepackage{graphicx} % Required for inserting images
+\usepackage{xcolor}
+\usepackage{cancel}
+\usepackage{hyperref}
+
+%\newcommand{\mycancel}[2]{\color{red}{\xcancel{\color{black} #2}}}
+\newcommand{\mycancel}[2]{\color{#1}{\xcancel{ \color{black} #2}} \color{black}}
+
+\title{Gibbs Sampling}
+\author{Julian Francis}
+\date{December 2026}
+
+\begin{document}
+
+\maketitle
+
+\section{Introduction}
+
+Gibbs Sampling is about sampling from a multivariate probability distribution p(x) that is hard to sample from, but sampling any individual variable conditioned on the others is straightforward.
+
+Gibbs Sampling can be seen as a special case of Metropolis Hastings where our proposal distribution step is to randomly choose a variable to sample, and then sample that conditioned on all the other variables.
+
+
+$$
+a(x_i, x_j) = min \left( 1, \frac{p(X=x_j)}{p(X=x_i)} \frac{q(x_i|x_j)}{q(x_j|x_i)} \right)
+$$
+
+where $a(x_i,x_j)$ is acceptance probability for moving from state $x_i$ to state $x_j$.
+
+I will rewrite this using prime notation so we can use i to denote a particular variable:
+
+$$
+a(x, x') = min \left( 1, \frac{p(X=x')}{p(X=x)} \frac{q(x|x')}{q(x'|x)} \right)
+$$
+
+I use notation $\pi_i$ to denote probability of choosing variable i to resample.
+
+$$
+q(x'|x) = \pi_i p(x'_i|x_{\backslash i})
+$$
+
+Note that $x'_{\backslash i} = x'_{\backslash i}$ because in our sampling step we do not resample any of the other variables.
+
+$$
+q(x|x') = \pi_i p(x_i|x'_{\backslash i}) = \pi_i p(x_i|x_{\backslash i})
+$$
+
+Noting that $p(X=x') = p(x'_i|x_{\backslash i}) p(x_{\backslash i})$ and $p(X=x) = p(x_i|x_{\backslash i}) p(x_{\backslash i})$
+
+
+We have:
+
+$$
+a(x, x') = min \left( 1,
+  \frac{\mycancel{blue}{p(x'_i|x_{\backslash i})} \mycancel{green}{p(x_{\backslash i}})}{\mycancel{yellow}{p(x_i|x_{\backslash i}}) \mycancel{green}{p(x_{\backslash i})}}
+  \frac{ \mycancel{red}{\pi_i} \mycancel{yellow}{p(x_i|x_{\backslash i})}}{\mycancel{red}{\pi_i} \mycancel{blue}{p(x'_i|x_{\backslash i})}}
+\right)
+$$
+
+$$
+a(x, x') = min(1,1) = 1
+$$
+
+There is also a version of Gibbs Sampling where the variables are sampled in some deterministic order. The principles are the same as here, but the proof of correctness is more involved.
+
+\section{Limitations}
+
+If the variables are highly correlated, we may explore the problem space very slowly.
+
+\section{History}
+
+Developed by Stuart and Donald Geman in 1984.
+
+\section{Reference}
+
+Maneesh Sahani, Probabilistic \& Unsupervised Learning, Sampling Methods, Term 1, Autumn 2015
+\url{https://www.gatsby.ucl.ac.uk/teaching/courses/ml1-2015/lect12-handout.pdf}
+
+\url{https://en.wikipedia.org/wiki/Gibbs_sampling}
+
+\end{document}
